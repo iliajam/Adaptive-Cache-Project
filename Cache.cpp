@@ -31,6 +31,18 @@ void DoublyLinkedList::remove(Node* node){
     node->next = nullptr;
 }
 
+void DoublyLinkedList::clear(){
+    Node* current = head;
+
+    while (current != nullptr) {
+        Node* temp = current;
+        current = current->next;
+        delete temp;
+    }
+    head = nullptr;
+    tail = nullptr;
+}
+
 void DoublyLinkedList::display(){
     Node* current = head;
     while (current != nullptr) {
@@ -141,4 +153,32 @@ void Cache::clear(){
     size = 0;
     hits = 0;
     misses = 0;
+}
+
+bool Cache::removeNode(Node* node){
+    if (node == nullptr)
+        return false;
+    int index = hashFunction(node->key);
+
+    Node* current = table[index];
+    Node* previous = nullptr;
+
+    while (current != nullptr) {
+        if (current == node) {
+
+            if (previous == nullptr)
+                table[index] = current->nextHash;
+            else
+                previous->nextHash = current->nextHash;
+
+            break;
+        }
+        previous = current;
+        current = current->nextHash;
+    }
+    list.remove(node);
+    delete node;
+
+    size--;
+    return true;
 }

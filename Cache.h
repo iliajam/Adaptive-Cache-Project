@@ -50,6 +50,7 @@ public:
     bool put(string key, string value);
     bool get(string key, string& value);
     bool remove(string key);
+    bool removeNode(Node* node);
     void display();
     void clear();
 };
