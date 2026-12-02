@@ -54,6 +54,12 @@ void DoublyLinkedList::display(){
     cout << '\n';
 }
 
+void DoublyLinkedList::moveToBack(Node* node){
+    if(node == nullptr || node == tail)
+        return;
+    remove(node);
+    pushBack(node);
+}
 // ------------------------------------------------------------------------
 int Cache::hashFunction(string key){
     unsigned long long hash = 0;
@@ -77,7 +83,7 @@ Node* Cache::findNode(string key) {
 Cache::Cache(int cap){
     if(cap <= 0)
         throw invalid_argument("Capacity must be positivee");
-        
+
     capacity = cap;
     size = 0;
     hits = 0;
@@ -167,4 +173,8 @@ bool Cache::removeNode(Node* node){
         current = current->nextHash;
     }
     return false;
+}
+
+Node* Cache::getOldestNode(){
+    return list.head;
 }

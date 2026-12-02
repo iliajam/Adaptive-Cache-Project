@@ -31,6 +31,8 @@ public:
 
     DoublyLinkedList(const DoublyLinkedList&) = delete;
     DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
+
+    void moveToBack(Node* node);
 };
 
 class Cache{
@@ -56,4 +58,6 @@ public:
     bool removeNode(Node* node);
     void display();
     void clear();
+
+    Node* getOldestNode();
 };
