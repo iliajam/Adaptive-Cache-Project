@@ -1,4 +1,5 @@
 #include "Cache.h"
+#include <stdexcept>
 using namespace std;
 
 DoublyLinkedList::DoublyLinkedList(){
@@ -74,6 +75,9 @@ Node* Cache::findNode(string key) {
 }
 
 Cache::Cache(int cap){
+    if(cap <= 0)
+        throw invalid_argument("Capacity must be positivee");
+        
     capacity = cap;
     size = 0;
     hits = 0;
@@ -139,7 +143,7 @@ void Cache::clear(){
     misses = 0;
 }
 
-bool Cache::Cache::removeNode(Node* node){
+bool Cache::removeNode(Node* node){
     if (node == nullptr)
         return false;
 

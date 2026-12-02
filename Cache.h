@@ -3,11 +3,11 @@
 #include <vector>
 
 struct Node{
-    string key, value;
+    std::string key, value;
     Node* prev;
     Node* next;
     Node* nextHash;
-    Node(string k, string v){
+    Node(std::string k, std::string v){
         key = k;
         value = v;
         prev = nullptr;
@@ -28,11 +28,14 @@ public:
 
     void clear();
     void display();
+
+    DoublyLinkedList(const DoublyLinkedList&) = delete;
+    DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
 };
 
 class Cache{
 private:
-    vector<Node*> table;
+    std::vector<Node*> table;
     DoublyLinkedList list;
 
     int capacity;
@@ -40,16 +43,16 @@ private:
     int hits;
     int misses;
 
-    int hashFunction(string key);
-    Node* findNode(string key);
+    int hashFunction(std::string key);
+    Node* findNode(std::string key);
 
 public:
     Cache(int cap);
     ~Cache();
 
-    bool put(string key, string value);
-    bool get(string key, string& value);
-    bool remove(string key);
+    bool put(std::string key, std::string value);
+    bool get(std::string key, std::string& value);
+    bool remove(std::string key);
     bool removeNode(Node* node);
     void display();
     void clear();
