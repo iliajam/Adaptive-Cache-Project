@@ -118,26 +118,10 @@ bool Cache::get(string key, string& value){
 }
 
 bool Cache::remove(string key){
-    int index = hashFunction(key);
-    Node* current = table[index];
-    Node* previous = nullptr;
-    while (current != nullptr) {
-        if (current->key == key) {
-            if (previous == nullptr)
-                table[index] = current->nextHash;
-            else
-                previous->nextHash = current->nextHash;
-
-            list.remove(current);
-            delete current;
-
-            size--;
-            return true;
-        }
-        previous = current;
-        current = current->nextHash;
-    }
-    return false;
+    Node* node = findNode(key);
+    if (node == nullptr)
+        return false;
+    return removeNode(node);
 }
 
 void Cache::display(){
@@ -155,30 +139,28 @@ void Cache::clear(){
     misses = 0;
 }
 
-bool Cache::removeNode(Node* node){
+bool Cache::Cache::removeNode(Node* node){
     if (node == nullptr)
         return false;
-    int index = hashFunction(node->key);
 
+    int index = hashFunction(node->key);
     Node* current = table[index];
     Node* previous = nullptr;
-
     while (current != nullptr) {
         if (current == node) {
-
             if (previous == nullptr)
                 table[index] = current->nextHash;
             else
                 previous->nextHash = current->nextHash;
 
-            break;
+            list.remove(node);
+            delete node;
+
+            size--;
+            return true;
         }
         previous = current;
         current = current->nextHash;
     }
-    list.remove(node);
-    delete node;
-
-    size--;
-    return true;
+    return false;
 }
