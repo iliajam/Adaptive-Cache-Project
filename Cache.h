@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+class Policy;
 
 struct Node{
     std::string key, value;
@@ -44,6 +45,7 @@ private:
     int size;
     int hits;
     int misses;
+    Policy* policy = nullptr;
 
     int hashFunction(std::string key);
     Node* findNode(std::string key);
@@ -60,4 +62,9 @@ public:
     void clear();
 
     Node* getOldestNode();
+    void moveToBack(Node* node);
+    void setPolicy(Policy* p);
+
+    int getHits() const;
+    int getMisses() const;
 };

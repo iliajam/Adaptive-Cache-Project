@@ -1,4 +1,5 @@
 #include "Cache.h"
+#include "Fifo&Lru.h"
 #include <stdexcept>
 using namespace std;
 
@@ -102,8 +103,12 @@ bool Cache::put(string key, string value){
         node->value = value;
         return true;
     }
-    if (size >= capacity)
-        return false;
+    if (size >= capacity){
+        if(!policy)
+            return false;
+        Node* victim = policy->vic(*this);
+        removeNode(victim);
+    }
 
     int index = hashFunction(key);
     Node* newNode = new Node(key, value);
@@ -124,6 +129,9 @@ bool Cache::get(string key, string& value){
     }
     hits++;
     value = node->value;
+
+    if(policy)
+        policy->onGet(node, *this);
     return true;
 }
 
@@ -177,4 +185,20 @@ bool Cache::removeNode(Node* node){
 
 Node* Cache::getOldestNode(){
     return list.head;
+}
+
+void Cache::moveToBack(Node* node){
+    list.moveToBack(node);
+}
+
+void Cache::setPolicy(Policy* p){
+    this->policy = p;
+}
+
+int Cache::getHits() const{
+    return hits;
+}
+
+int Cache::getMisses() const{
+    return misses;
 }
