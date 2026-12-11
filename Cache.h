@@ -1,3 +1,6 @@
+#ifndef CACHE_H
+#define CACHE_H
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -68,3 +71,5 @@ public:
     int getHits() const;
     int getMisses() const;
 };
+
+#endif

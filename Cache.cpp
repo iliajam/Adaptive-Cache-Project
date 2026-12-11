@@ -1,5 +1,5 @@
 #include "Cache.h"
-#include "Fifo&Lru.h"
+#include "Fifo_Lru.h"
 #include <stdexcept>
 using namespace std;
 

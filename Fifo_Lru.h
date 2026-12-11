@@ -1,3 +1,6 @@
+#ifndef FIFO_LRU_H
+#define FIFO_LRU_H
+
 struct Node;
 class Cache;
 
@@ -16,3 +19,5 @@ class Lru : public Policy{
     void onGet(Node* node, Cache& cache) override;
     Node* vic(Cache& cache) override;
 };
+
+#endif
