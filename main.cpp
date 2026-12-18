@@ -1,5 +1,5 @@
-#include "AdaptiveEngine.h"
-#include "Workload.h"
+#include "include/AdaptiveEngine.h"
+#include "include/Workload.h"
 #include <cstdlib>
 #include <cctype>
 #include <ctime>

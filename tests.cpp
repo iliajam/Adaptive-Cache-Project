@@ -1,9 +1,9 @@
-#include "AdaptiveEngine.h"
-#include "Cache.h"
-#include "Fifo_Lru.h"
-#include "RequestWindow.h"
-#include "ShadowCache.h"
-#include "Workload.h"
+#include "include/AdaptiveEngine.h"
+#include "include/Cache.h"
+#include "include/Fifo_Lru.h"
+#include "include/RequestWindow.h"
+#include "include/ShadowCache.h"
+#include "include/Workload.h"
 
 #include <iostream>
 #include <stdexcept>

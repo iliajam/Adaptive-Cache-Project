@@ -1,5 +1,5 @@
-#include "Fifo_Lru.h"
-#include "Cache.h"
+#include "../include/Fifo_Lru.h"
+#include "../include/Cache.h"
 
 Node* Fifo::vic(Cache& cache){
     return cache.getOldestFifoNode();

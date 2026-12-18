@@ -1,4 +1,4 @@
-#include "ShadowCache.h"
+#include "../include/ShadowCache.h"
 using namespace std;
 
 ShadowCh::ShadowCh(int capacity , ReplacementType type) : cache(capacity)
