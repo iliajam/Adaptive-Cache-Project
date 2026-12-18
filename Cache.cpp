@@ -253,8 +253,28 @@ bool Cache::removeNode(Node* node){
 
 // --------------------------------------------------
 
-void Cache::display(){
-    list.display();
+void Cache::display() {
+    cout << "LRU Order (Oldest -> Newest): ";
+
+    Node* current = list.head;
+
+    while (current != nullptr) {
+        cout << current->key << ":" << current->value << " ";
+        current = current->next;
+    }
+
+    cout << '\n';
+
+    cout << "FIFO Order (Oldest -> Newest): ";
+
+    current = fifoHead;
+
+    while (current != nullptr) {
+        cout << current->key << ":" << current->value << " ";
+        current = current->nextFIFO;
+    }
+
+    cout << '\n';
 }
 
 void Cache::clear(){

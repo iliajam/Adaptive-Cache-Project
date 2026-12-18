@@ -49,17 +49,22 @@ static void printStats(const string& label, const AdaptiveEng& engine)
 {
     int total = engine.getHits() + engine.getMisses();
 
-    double rate = total == 0
-        ? 0.0
-        : 100.0 * engine.getHits() / total;
-
     cout << label
          << " | Size: " << engine.getSize()
          << "/" << engine.getCapacity()
          << " | Hits: " << engine.getHits()
          << " | Misses: " << engine.getMisses()
-         << " | Hit Rate: " << rate << "%"
-         << " | Evictions: " << engine.getEvictions()
+         << " | Hit Rate: ";
+
+    if (total == 0) {
+        cout << "N/A";
+    }
+    else {
+        double rate = 100.0 * engine.getHits() / total;
+        cout << rate << "%";
+    }
+
+    cout << " | Evictions: " << engine.getEvictions()
          << " | Policy: " << policyName(engine.getCurrentPolicy())
          << " | Changes: " << engine.getPolicyChanges()
          << '\n';
@@ -234,32 +239,44 @@ int main()
                 printStats("CACHE", *engine);
             }
 
-            else if (command == "MODE") {
+           else if (command == "MODE") {
                 string mode;
-                input >> mode;
+                string extra;
+
+                if (!(input >> mode)) {
+                    cout << "Usage: MODE <FIFO|LRU|ADAPTIVE>\n";
+                    continue;
+                }
 
                 for (char& c : mode)
-                    c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
+                    c = static_cast<char>(
+                        toupper(static_cast<unsigned char>(c))
+                    );
 
-                if (mode == "FIFO")
+                if (input >> extra) {
+                    cout << "Too many arguments. Use: MODE <FIFO|LRU|ADAPTIVE>\n";
+                    continue;
+                }
+
+                if (mode == "FIFO") {
                     engine->setManualPolicy(ReplacementType::FIFO);
-
-                else if (mode == "LRU")
+                }
+                else if (mode == "LRU") {
                     engine->setManualPolicy(ReplacementType::LRU);
-
-                else if (mode == "AUTO")
+                }
+                else if (mode == "ADAPTIVE" || mode == "AUTO") {
                     engine->setAdaptiveMode();
-
+                }
                 else {
-                    cout << "Usage: MODE <FIFO|LRU|AUTO>\n";
+                    cout << "Usage: MODE <FIFO|LRU|ADAPTIVE>\n";
                     continue;
                 }
 
                 cout << "Mode set to "
-                     << (engine->isAdaptiveMode()
-                         ? "AUTO"
-                         : policyName(engine->getCurrentPolicy()))
-                     << '\n';
+                    << (engine->isAdaptiveMode()
+                        ? "ADAPTIVE"
+                        : policyName(engine->getCurrentPolicy()))
+                    << '\n';
             }
 
             else if (command == "CLEAR") {
@@ -268,25 +285,56 @@ int main()
             }
 
             else if (command == "SEED") {
-                if (!(input >> currentSeed)) {
-                    cout << "Usage: SEED <number>\n";
+                string seedText;
+                string extra;
+                int seedValue;
+
+                if (!(input >> seedText) ||
+                    !readPositiveInt(seedText, seedValue)) {
+                    cout << "Usage: SEED <positive integer>\n";
                     continue;
                 }
 
+                if (input >> extra) {
+                    cout << "Too many arguments. Use: SEED <number>\n";
+                    continue;
+                }
+
+                currentSeed = static_cast<unsigned int>(seedValue);
+
                 srand(currentSeed);
+
                 cout << "Random seed = " << currentSeed << '\n';
             }
 
             else if (command == "REPLAY" || command == "COMPARE") {
                 string type;
+                string countText;
+                string extra;
                 int count = 120;
 
-                input >> type;
-                input >> count;
+                if (!(input >> type)) {
+                    cout << "Usage: " << command
+                        << " <REPEATED|SCAN|CHANGING|RANDOM> [count]\n";
+                    continue;
+                }
+
+                if (input >> countText) {
+                    if (!readPositiveInt(countText, count)) {
+                        cout << "Request count must be a positive integer.\n";
+                        continue;
+                    }
+                }
+
+                if (input >> extra) {
+                    cout << "Too many arguments. Use HELP for command syntax.\n";
+                    continue;
+                }
 
                 for (char& c : type)
-                    c = static_cast<char>(toupper(static_cast<unsigned char>(c)));
-
+                    c = static_cast<char>(
+                        toupper(static_cast<unsigned char>(c))
+                    );
                 if (count <= 0) {
                     cout << "Request count must be positive.\n";
                     continue;
