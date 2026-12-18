@@ -42,7 +42,7 @@ public:
 
     DoublyLinkedList();
 
-    void pushBack(Node* node);
+    void pushFront(Node* node);
     void remove(Node* node);
 
     void clear();
@@ -51,7 +51,7 @@ public:
     DoublyLinkedList(const DoublyLinkedList&) = delete;
     DoublyLinkedList& operator=(const DoublyLinkedList&) = delete;
 
-    void moveToBack(Node* node);
+    void moveToFront(Node* node);
 };
 
 class Cache{
@@ -91,7 +91,7 @@ public:
     Node* getOldestNode();
     Node* getOldestFifoNode();
 
-    void moveToBack(Node* node);
+    void moveToFront(Node* node);
     void setPolicy(Policy* p);
 
     int getHits() const;

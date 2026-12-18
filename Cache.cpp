@@ -9,16 +9,16 @@ DoublyLinkedList::DoublyLinkedList(){
     tail = nullptr;
 }
 
-void DoublyLinkedList::pushBack(Node* node){
-    node->prev = tail;
-    node->next = nullptr;
+void DoublyLinkedList::pushFront(Node* node){
+    node->prev = nullptr;
+    node->next = head;
 
-    if(tail != nullptr)
-        tail->next = node;
+    if(head != nullptr)
+        head->prev = node;
     else
-        head = node;
+        tail = node;
 
-    tail = node;
+    head = node;
 }
 
 void DoublyLinkedList::remove(Node* node){
@@ -62,12 +62,12 @@ void DoublyLinkedList::display(){
     cout << '\n';
 }
 
-void DoublyLinkedList::moveToBack(Node* node){
-    if(node == nullptr || node == tail)
+void DoublyLinkedList::moveToFront(Node* node){
+    if(node == nullptr || node == head)
         return;
 
     remove(node);
-    pushBack(node);
+    pushFront(node);
 }
 
 // --------------------------------------------------
@@ -127,7 +127,7 @@ bool Cache::put(string key, string value){
         node->value = value;
 
         // Update LRU order only
-        list.moveToBack(node);
+        list.moveToFront(node);
 
         return true;
     }
@@ -155,7 +155,7 @@ bool Cache::put(string key, string value){
     table[index] = newNode;
 
     // Insert into LRU list
-    list.pushBack(newNode);
+    list.pushFront(newNode);
 
     // Insert into FIFO list
     newNode->prevFIFO = fifoTail;
@@ -187,7 +187,7 @@ bool Cache::get(string key, string& value){
 
     // Always update LRU history,
     // regardless of the active policy.
-    list.moveToBack(node);
+    list.moveToFront(node);
 
     return true;
 }
@@ -295,15 +295,15 @@ void Cache::clear(){
 // --------------------------------------------------
 
 Node* Cache::getOldestNode(){
-    return list.head;
+    return list.tail;
 }
 
 Node* Cache::getOldestFifoNode(){
     return fifoHead;
 }
 
-void Cache::moveToBack(Node* node){
-    list.moveToBack(node);
+void Cache::moveToFront(Node* node){
+    list.moveToFront(node);
 }
 
 void Cache::setPolicy(Policy* p){

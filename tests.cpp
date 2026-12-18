@@ -337,6 +337,152 @@ void testInvalidArguments()
     CHECK(caught);
 }
 
+void testLruUpdateMovesToMostRecent()
+{
+    Cache cache(2);
+    Lru lru;
+    cache.setPolicy(&lru);
+
+    string value;
+
+    CHECK(cache.put("A", "1"));
+    CHECK(cache.put("B", "2"));
+
+    CHECK(cache.put("A", "updated"));
+
+    CHECK(cache.put("C", "3"));
+
+    CHECK(cache.get("A", value));
+    CHECK(value == "updated");
+
+    CHECK(!cache.get("B", value));
+    CHECK(cache.get("C", value));
+
+    CHECK(cache.getEvictions() == 1);
+}
+
+void testFifoUpdateDoesNotChangeOrder()
+{
+    Cache cache(2);
+    Fifo fifo;
+    cache.setPolicy(&fifo);
+
+    string value;
+
+    CHECK(cache.put("A", "1"));
+    CHECK(cache.put("B", "2"));
+
+    CHECK(cache.put("A", "updated"));
+
+    CHECK(cache.put("C", "3"));
+
+    CHECK(!cache.get("A", value));
+    CHECK(cache.get("B", value));
+    CHECK(cache.get("C", value));
+
+    CHECK(cache.getEvictions() == 1);
+}
+
+void testCapacityOneAndReinsert()
+{
+    Cache cache(1);
+    Fifo fifo;
+    cache.setPolicy(&fifo);
+
+    string value;
+
+    CHECK(cache.put("A", "1"));
+    CHECK(cache.put("B", "2"));
+
+    CHECK(!cache.get("A", value));
+    CHECK(cache.get("B", value));
+
+    CHECK(cache.remove("B"));
+    CHECK(cache.getSize() == 0);
+
+    CHECK(cache.put("A", "new value"));
+    CHECK(cache.get("A", value));
+    CHECK(value == "new value");
+
+    CHECK(cache.getSize() == 1);
+}
+
+void testRemoveHeadMiddleTail()
+{
+    Cache cache(4);
+    Fifo fifo;
+    cache.setPolicy(&fifo);
+
+    string value;
+
+    CHECK(cache.put("A", "1"));
+    CHECK(cache.put("B", "2"));
+    CHECK(cache.put("C", "3"));
+    CHECK(cache.put("D", "4"));
+
+    CHECK(cache.remove("A"));
+
+    CHECK(cache.remove("C"));
+
+    CHECK(cache.remove("D"));
+
+    CHECK(cache.getSize() == 1);
+
+    CHECK(cache.get("B", value));
+    CHECK(value == "2");
+
+    CHECK(!cache.get("A", value));
+    CHECK(!cache.get("C", value));
+    CHECK(!cache.get("D", value));
+
+    CHECK(cache.remove("B"));
+    CHECK(cache.getSize() == 0);
+}
+
+void testAdaptiveChangingHotSet()
+{
+    AdaptiveEng engine(3, 12, 3);
+
+    vector<string> requests =
+        Workload::changingHotSet(
+            {"A", "B", "C", "D"},
+            {"E", "F", "G", "H"},
+            60,
+            60
+        );
+
+    Workload::run(requests, engine);
+
+    CHECK(requests.size() == 120);
+
+    CHECK(engine.getHits() + engine.getMisses() == 120);
+    CHECK(engine.getSize() <= engine.getCapacity());
+    CHECK(engine.getSize() >= 0);
+}
+
+void testAdaptiveDifferentWindowSizes()
+{
+    AdaptiveEng smallWindow(3, 6, 2);
+    AdaptiveEng largeWindow(3, 18, 6);
+
+    vector<string> requests =
+        Workload::changingHotSet(
+            {"A", "B", "C", "D"},
+            {"E", "F", "G", "H"},
+            60,
+            60
+        );
+
+    Workload::run(requests, smallWindow);
+    Workload::run(requests, largeWindow);
+
+    CHECK(smallWindow.getHits() + smallWindow.getMisses() == 120);
+    CHECK(largeWindow.getHits() + largeWindow.getMisses() == 120);
+
+    CHECK(smallWindow.getSize() <= 3);
+    CHECK(largeWindow.getSize() <= 3);
+}
+
 int main()
 {
     testCacheBasics();
@@ -352,6 +498,12 @@ int main()
     testAutoModeResumesAfterManualMode();
     testWorkloads();
     testInvalidArguments();
+    testLruUpdateMovesToMostRecent();
+    testFifoUpdateDoesNotChangeOrder();
+    testCapacityOneAndReinsert();
+    testRemoveHeadMiddleTail();
+    testAdaptiveChangingHotSet();
+    testAdaptiveDifferentWindowSizes();
 
     cout << "\nTests passed: " << testsPassed << '\n';
     cout << "Tests failed: " << testsFailed << '\n';
